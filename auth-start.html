@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signing in…</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: grid;
+      place-content: center;
+      gap: 14px;
+      justify-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #242424;
+      background: #fff;
+    }
+    @media (prefers-color-scheme: dark) { body { background: #1f1f1f; color: #f5f5f5; } }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid rgba(128,128,128,.3);
+      border-top-color: #4F6BED;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .err { color: #B4304A; max-width: 40ch; text-align: center; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="spinner"></div>
+  <p id="msg">Redirecting to Microsoft sign-in…</p>
+
+  <script type="module">
+    import { beginAuthorize } from './js/auth.js';
+
+    const qs = new URLSearchParams(location.search);
+    const clientId = qs.get('clientId');
+    const tenantId = qs.get('tenantId') || 'organizations';
+    const redirectUri = qs.get('redirectUri');
+    const scopes = qs.get('scopes');
+
+    const msg = document.getElementById('msg');
+
+    if (!clientId || !redirectUri) {
+      document.querySelector('.spinner').remove();
+      msg.className = 'err';
+      msg.textContent = 'Sign-in is not configured. Ask a manager to set the app client ID in Settings.';
+    } else {
+      beginAuthorize({ clientId, tenantId, redirectUri, scopes }).catch((err) => {
+        document.querySelector('.spinner').remove();
+        msg.className = 'err';
+        msg.textContent = err.message;
+      });
+    }
+  </script>
+</body>
+</html>

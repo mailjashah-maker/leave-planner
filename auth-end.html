@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finishing sign-in…</title>
+  <style>
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: grid;
+      place-content: center;
+      gap: 14px;
+      justify-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #242424;
+      background: #fff;
+      padding: 20px;
+    }
+    @media (prefers-color-scheme: dark) { body { background: #1f1f1f; color: #f5f5f5; } }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid rgba(128,128,128,.3);
+      border-top-color: #4F6BED;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .err { color: #B4304A; max-width: 46ch; text-align: center; font-size: 14px; }
+    button {
+      padding: 7px 14px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      background: #fff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="spinner" id="spin"></div>
+  <p id="msg">Finishing sign-in…</p>
+
+  <script type="module">
+    import { completeAuthorize } from './js/auth.js';
+
+    const msg = document.getElementById('msg');
+    const spin = document.getElementById('spin');
+
+    function fail(message) {
+      spin.remove();
+      msg.className = 'err';
+      msg.textContent = message;
+      // Hand the failure back so the app can say something useful rather than hanging.
+      if (window.microsoftTeams?.authentication) {
+        window.microsoftTeams.app.initialize()
+          .then(() => window.microsoftTeams.authentication.notifyFailure(message))
+          .catch(() => {});
+      } else if (window.opener) {
+        window.opener.postMessage({ source: 'leaveplanner-auth', error: message }, location.origin);
+      }
+      document.body.appendChild(
+        Object.assign(document.createElement('button'), {
+          textContent: 'Close',
+          onclick: () => window.close(),
+        }),
+      );
+    }
+
+    function succeed(tokens) {
+      msg.textContent = 'Signed in. You can close this window.';
+      spin.remove();
+      if (window.microsoftTeams?.authentication) {
+        window.microsoftTeams.app.initialize()
+          .then(() => window.microsoftTeams.authentication.notifySuccess(JSON.stringify(tokens)))
+          .catch(() => {});
+      } else if (window.opener) {
+        window.opener.postMessage({ source: 'leaveplanner-auth', tokens }, location.origin);
+        setTimeout(() => window.close(), 400);
+      }
+    }
+
+    // The Teams SDK is only needed when this popup was opened from a Teams tab.
+    function loadTeamsSdk() {
+      return new Promise((resolve) => {
+        if (!/teams/i.test(document.referrer) && !window.opener) return resolve();
+        const el = document.createElement('script');
+        el.src = 'https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js';
+        el.onload = resolve;
+        el.onerror = resolve;
+        document.head.appendChild(el);
+        setTimeout(resolve, 4000);
+      });
+    }
+
+    (async () => {
+      await loadTeamsSdk();
+      try {
+        const tokens = await completeAuthorize(new URLSearchParams(location.search));
+        succeed(tokens);
+      } catch (err) {
+        fail(err.message || 'Sign-in failed.');
+      }
+    })();
+  </script>
+</body>
+</html>

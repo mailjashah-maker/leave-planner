@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add Leave Planner</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      margin: 0;
+      padding: 24px;
+      color: #242424;
+      background: #fff;
+    }
+    @media (prefers-color-scheme: dark) { body { background: #1f1f1f; color: #f5f5f5; } }
+    h1 { font-size: 17px; margin: 0 0 4px; }
+    p { margin: 0 0 18px; color: #616161; font-size: 13px; }
+    @media (prefers-color-scheme: dark) { p { color: #c8c6c4; } }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d1d1;
+      border-radius: 5px;
+      background: inherit;
+      color: inherit;
+      font: inherit;
+      box-sizing: border-box;
+    }
+    .hint { font-size: 12px; color: #8a8886; margin-top: 6px; }
+    .ok { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-size: 13px; color: #0f7a3d; }
+  </style>
+</head>
+<body>
+  <h1>Leave Planner</h1>
+  <p>The shared calendar for adviser leave, with automatic conflict checking.</p>
+
+  <label for="tabname">Tab name</label>
+  <input id="tabname" type="text" value="Leave Planner" maxlength="32">
+  <div class="hint">This is what appears on the channel tab.</div>
+
+  <div class="ok" id="ok" hidden>Ready — choose Save.</div>
+
+  <script src="https://res.cdn.office.net/teams-js/2.24.0/js/MicrosoftTeams.min.js"></script>
+  <script>
+    (async () => {
+      const nameInput = document.getElementById('tabname');
+      const ok = document.getElementById('ok');
+
+      try {
+        await microsoftTeams.app.initialize();
+      } catch (err) {
+        document.body.insertAdjacentHTML('beforeend',
+          '<p style="color:#b4304a">This page has to be opened from inside Microsoft Teams.</p>');
+        return;
+      }
+
+      const base = location.href.replace(/\/config\.html.*$/, '');
+
+      const save = (event) => {
+        microsoftTeams.pages.config.setConfig({
+          entityId: 'leave-planner',
+          contentUrl: `${base}/index.html?inTeams=1`,
+          websiteUrl: `${base}/index.html`,
+          suggestedDisplayName: nameInput.value.trim() || 'Leave Planner',
+        });
+        event.notifySuccess();
+      };
+
+      microsoftTeams.pages.config.registerOnSaveHandler(save);
+      microsoftTeams.pages.config.setValidityState(true);
+      ok.hidden = false;
+
+      nameInput.addEventListener('input', () => {
+        microsoftTeams.pages.config.setValidityState(nameInput.value.trim().length > 0);
+      });
+    })();
+  </script>
+</body>
+</html>

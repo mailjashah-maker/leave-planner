@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leave Planner — Privacy</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      max-width: 68ch;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      line-height: 1.6;
+      color: #242424;
+      background: #fff;
+    }
+    @media (prefers-color-scheme: dark) { body { background: #1f1f1f; color: #f5f5f5; } }
+    h1 { font-size: 24px; }
+    h2 { font-size: 16px; margin-top: 32px; }
+    code { background: rgba(128,128,128,.15); padding: 1px 5px; border-radius: 3px; font-size: 90%; }
+    .meta { color: #8a8886; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Privacy</h1>
+  <p class="meta">Leave Planner — a self-hosted Microsoft Teams tab.</p>
+
+  <h2>Who runs this</h2>
+  <p>
+    This app is deployed and operated by the organisation that installed it. It is not a
+    hosted service — there is no vendor behind it, no account to create, and no third party
+    receiving your data. The organisation that published the tab is the data controller.
+  </p>
+
+  <h2>What it stores</h2>
+  <p>The app records only what a leave planner needs:</p>
+  <ul>
+    <li>Adviser names, work email addresses and team names</li>
+    <li>Leave dates, leave type, status, and any note attached to a request</li>
+    <li>Annual allowance figures and who approved or rejected what, and when</li>
+  </ul>
+
+  <h2>Where it is stored</h2>
+  <p>
+    In <strong>shared mode</strong>, all of the above lives in a SharePoint list inside your own
+    Microsoft 365 tenant, under your organisation's existing retention, backup and access
+    policies. Nothing is sent anywhere else.
+  </p>
+  <p>
+    In <strong>local mode</strong>, everything stays in your own browser's storage
+    (<code>localStorage</code>) on the device you are using. It is not transmitted at all.
+  </p>
+
+  <h2>Sign-in</h2>
+  <p>
+    Shared mode signs you in with your existing Microsoft work account using the standard
+    OAuth 2.0 authorization-code flow with PKCE. The app never sees or stores your password.
+    Access tokens are held in your browser and are used only to read and write the leave list.
+  </p>
+
+  <h2>What it does not do</h2>
+  <ul>
+    <li>No analytics, telemetry, tracking pixels or advertising</li>
+    <li>No third-party scripts other than the Microsoft Teams SDK served by Microsoft</li>
+    <li>No data sold, shared or sent outside your tenant</li>
+  </ul>
+
+  <h2>Your data</h2>
+  <p>
+    Because the data lives in your organisation's own SharePoint, requests to access, correct
+    or delete it should go to whoever administers this app internally. A manager can export
+    everything to CSV or JSON, or delete it outright, from the Settings tab.
+  </p>
+</body>
+</html>

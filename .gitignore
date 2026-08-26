@@ -1,0 +1,10 @@
+# Build output — regenerate with: node tools/build-package.mjs
+dist/
+
+# Remembers your --url and --client-id between builds; local to your machine.
+teams/package.config.json
+
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
